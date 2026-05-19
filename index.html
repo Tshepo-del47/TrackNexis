@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrackNexis — Daily Reporting Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh}
+:root{
+  --bg:#131418;--bg2:#1f2226;--bg3:#2a2d31;--bg4:#34383d;
+  --border:#494d53;--border2:#565c63;
+  --text:#e2e4e8;--text2:#b3b7bf;--text3:#8c9098;
+  --blue:#8f95a1;--blue2:#6f7480;--green:#8d99a6;--amber:#b0b6bd;
+  --red:#9ea4ab;--purple:#9fa6b0;--teal:#92a0ab;
+  --accent:#adb3bb;--accent2:#bfc4cc;
+}
+h1,h2,h3,h4{color:var(--text)}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;width:100%;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+button{cursor:pointer;border:none;border-radius:8px;font-size:14px;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff;padding:10px 20px}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:9px 18px}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--border2)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:#7f1d1d;color:#fca5a5;padding:6px 12px;font-size:12px}
+.btn-danger:hover{background:#991b1b}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:#064e3b;color:#6ee7b7}
+.badge-blue{background:#1e3a5f;color:#93c5fd}
+.badge-amber{background:#78350f;color:#fcd34d}
+.badge-red{background:#7f1d1d;color:#fca5a5}
+.badge-purple{background:#3b1f6b;color:#c4b5fd}
+.badge-gray{background:#1e2535;color:#94a3b8}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-sm{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.page{display:none;min-height:100vh}
+.page.active{display:flex;flex-direction:column}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column;min-height:100vh}
+.sidebar-logo{padding:0 20px 24px;font-size:18px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
+.sidebar-logo span{color:var(--text2);font-weight:400;font-size:13px;display:block;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--text2);font-size:14px;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.main-content{flex:1;overflow-y:auto;padding:28px 32px;background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.topbar h2{font-size:22px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.stat-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:12px;color:var(--text2);margin-top:6px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border2);vertical-align:middle}
+tr:hover td{background:var(--bg3)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-title{font-size:16px;font-weight:600;color:var(--text)}
+.progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .5s}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state .icon{font-size:40px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.alert-success{background:#064e3b;border:1px solid #065f46;color:#6ee7b7}
+.alert-error{background:#7f1d1d;border:1px solid #991b1b;color:#fca5a5}
+.alert-info{background:#1e3a5f;border:1px solid #1d4ed8;color:#93c5fd}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:600}
+.close-btn{background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;padding:4px;line-height:1}
+.close-btn:hover{color:var(--text)}
+.tabs{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:10px;margin-bottom:20px}
+.tab{padding:8px 16px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--text2);transition:all .15s;background:none;border:none;font-weight:500}
+.tab.active{background:var(--bg);color:var(--text)}
+.tab:hover:not(.active){color:var(--text)}
+.report-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.report-card:hover{border-color:var(--border2)}
+.sidebar-footer{padding:16px 20px;margin-top:auto;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- ==================== AUTH PAGE ==================== -->
+<div id="page-auth" class="page active" style="min-height:100vh;background:var(--bg);align-items:center;justify-content:center;flex-direction:column">
+  <div style="width:100%;max-width:440px;padding:20px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-1px">Track<span style="color:var(--teal)">Nexis</span></div>
+      <div style="font-size:13px;color:var(--text3);margin-top:4px">Daily Reporting Management System</div>
+    </div>
+    <div class="tabs" id="auth-tabs">
+      <button class="tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="auth-login" class="card">
+      <div id="login-alert"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@company.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pwd" placeholder="••••••••"></div>
+      <button class="btn-primary" style="width:100%;padding:12px;font-size:15px;margin-top:4px" onclick="doLogin()">Sign In →</button>
+      <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:8px;font-size:12px;color:var(--text3)">
+        <div style="font-weight:600;color:var(--text2);margin-bottom:6px">Login with:</div>
+        <div>admin@tracknexis.com / admin123</div>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="auth-register" class="card" style="display:none">
+      <div id="register-alert"></div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="reg-fname" placeholder="Tshepo"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Seleka"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@company.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pwd" placeholder="Min. 6 characters"></div>
+      <div class="form-group"><label>Department</label>
+        <select id="reg-dept">
+          <option value="IT">Information Technology</option>
+          <option value="Finance">Finance</option>
+          <option value="HR">Human Resources</option>
+          <option value="Operations">Operations</option>
+          <option value="Marketing">Marketing</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Role</label>
+        <select id="reg-role">
+          <option value="employee">Employee</option>
+          <option value="intern">Intern</option>
+          <option value="learner">Learner</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:12px;font-size:15px;margin-top:4px" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="page-app" class="page" style="flex-direction:row">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">TrackNexis<span id="sb-role-label">Loading...</span></div>
+    <div id="nav-menu"></div>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="sb-avatar" class="avatar"></div>
+        <div>
+          <div id="sb-name" style="font-size:13px;font-weight:500;color:var(--text)"></div>
+          <div id="sb-dept" style="font-size:11px;color:var(--text3)"></div>
+        </div>
+      </div>
+      <button class="btn-secondary btn-sm" style="width:100%;margin-top:12px" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="content-area"></div>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script>
+// ============================================================
+//  DATABASE — localStorage key-value store
+// ============================================================
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tn_'+k)||'null') } catch { return null } },
+  set: (k,v) => localStorage.setItem('tn_'+k, JSON.stringify(v)),
+  push: (k,v) => { const a=DB.get(k)||[]; a.push(v); DB.set(k,a); return v },
+};
+
+// ============================================================
+//  SEED DATA — runs once on first load
+// ============================================================
+function initDB() {
+  if (DB.get('initialized')) return;
+  const users = [
+    { id:'u1', email:'admin@tracknexis.com', pwd:'admin123', role:'admin', name:'Admin User', fname:'Admin', lname:'User', dept:'Management', joinDate:todayStr(), active:true },
+  ];
+  DB.set('users', users);
+  DB.set('reports', []);
+  DB.set('attendance', []);
+  DB.set('initialized', true);
+}
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentUser = null;
+let currentView = '';
+
+// ============================================================
+//  AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  document.getElementById('auth-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('auth-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.querySelectorAll('#auth-tabs .tab').forEach((t, i) =>
+    t.classList.toggle('active', (tab==='login' && i===0) || (tab==='register' && i===1))
+  );
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pwd   = document.getElementById('login-pwd').value;
+  const users = DB.get('users') || [];
+  const user  = users.find(u => u.email.toLowerCase() === email && u.pwd === pwd);
+  if (!user)        { showAlert('login-alert','error','Invalid email or password'); return; }
+  if (!user.active) { showAlert('login-alert','error','Account is deactivated. Contact admin.'); return; }
+  currentUser = user;
+  DB.set('session', user.id);
+  loadApp();
+}
+
+function doRegister() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pwd   = document.getElementById('reg-pwd').value;
+  const dept  = document.getElementById('reg-dept').value;
+  const role  = document.getElementById('reg-role').value;
+  if (!fname || !lname || !email || !pwd) { showAlert('register-alert','error','Please fill all fields'); return; }
+  if (pwd.length < 6)                     { showAlert('register-alert','error','Password must be at least 6 characters'); return; }
+  const users = DB.get('users') || [];
+  if (users.find(u => u.email.toLowerCase() === email)) { showAlert('register-alert','error','Email already registered'); return; }
+  const id   = 'u' + Date.now();
+  const user = { id, email, pwd, role, name: fname+' '+lname, fname, lname, dept, joinDate: new Date().toISOString().split('T')[0], active: false };
+  users.push(user);
+  DB.set('users', users);
+  showAlert('register-alert','success','✅ Account created! Please wait for admin approval.');
+  setTimeout(() => { document.getElementById('reg-fname').value = ''; document.getElementById('reg-lname').value = ''; document.getElementById('reg-email').value = ''; document.getElementById('reg-pwd').value = ''; }, 1500);
+}
+
+function doLogout() {
+  currentUser = null;
+  DB.set('session', null);
+  document.getElementById('page-app').classList.remove('active');
+  document.getElementById('page-auth').classList.add('active');
+}
+
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => { if (el) el.innerHTML = ''; }, 4000);
+}
+
+// ============================================================
+//  APP LOADER
+// ============================================================
+function loadApp() {
+  document.getElementById('page-auth').classList.remove('active');
+  document.getElementById('page-app').classList.add('active');
+  const roleLabel = { admin:'System Administrator', supervisor:'Supervisor', employee:'Employee', intern:'Intern', learner:'Learner' };
+  document.getElementById('sb-role-label').textContent = roleLabel[currentUser.role] || currentUser.role;
+  document.getElementById('sb-name').textContent = (roleLabel[currentUser.role] || currentUser.role) + ' - ' + currentUser.name;
+  document.getElementById('sb-dept').textContent  = currentUser.dept;
+  document.getElementById('sb-avatar').textContent = (currentUser.fname[0] + (currentUser.lname[0]||'')).toUpperCase();
+  buildNav();
+  navigateTo('dashboard');
+}
+
+function buildNav() {
+  const role = currentUser.role;
+  const items = [
+    { id:'dashboard',      icon:'', label:'Dashboard',       roles:['admin','supervisor','employee','intern','learner'] },
+    { id:'submit-report',  icon:'', label:'Submit Report',   roles:['employee','intern','learner'] },
+    { id:'my-reports',     icon:'', label:'My Reports',      roles:['employee','intern','learner'] },
+    { id:'attendance',     icon:'', label:'Attendance',      roles:['employee','intern','learner'] },
+    { id:'all-reports',    icon:'', label:'All Reports',     roles:['admin','supervisor'] },
+    { id:'all-attendance', icon:'', label:'Attendance Log',  roles:['admin','supervisor'] },
+    { id:'approvals',      icon:'', label:'Approvals',       roles:['admin'] },
+    { id:'users',          icon:'', label:'User Management', roles:['admin'] },
+    { id:'analytics',      icon:'', label:'Analytics',       roles:['admin','supervisor'] },
+    { id:'profile',        icon:'', label:'My Profile',      roles:['admin','supervisor','employee','intern','learner'] },
+  ];
+  document.getElementById('nav-menu').innerHTML = items
+    .filter(i => i.roles.includes(role))
+    .map(i => `<div class="nav-item" id="nav-${i.id}" onclick="navigateTo('${i.id}')"><span class="nav-icon">${i.icon}</span>${i.label}</div>`)
+    .join('');
+}
+
+function navigateTo(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const nav = document.getElementById('nav-' + view);
+  if (nav) nav.classList.add('active');
+  document.getElementById('content-area').innerHTML = '';
+  const views = {
+    'dashboard':      renderDashboard,
+    'submit-report':  renderSubmitReport,
+    'my-reports':     renderMyReports,
+    'attendance':     renderAttendance,
+    'all-reports':    renderAllReports,
+    'all-attendance': renderAllAttendance,
+    'approvals':      renderApprovals,
+    'users':          renderUsers,
+    'analytics':      renderAnalytics,
+    'profile':        renderProfile,
+  };
+  if (views[view]) views[view]();
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function getUsers()     { return DB.get('users')      || []; }
+function getReports()   { return DB.get('reports')    || []; }
+function getAttendance(){ return DB.get('attendance') || []; }
+function getUserById(id){ return getUsers().find(u => u.id === id); }
+function todayStr()     { return new Date().toISOString().split('T')[0]; }
+function fmtDate(d) {
+  if (!d) return '-';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' });
+}
+function roleColor(r) {
+  return { admin:'purple', supervisor:'blue', employee:'green', intern:'amber', learner:'teal' }[r] || 'gray';
+}
+function initials(n) {
+  const p = n.split(' ');
+  return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+function calcHours(ci, co) {
+  const [h1,m1] = ci.split(':').map(Number);
+  const [h2,m2] = co.split(':').map(Number);
+  return ((h2*60+m2 - h1*60-m1) / 60).toFixed(1) + 'h';
+}
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : 'Good afternoon';
+  return `${greeting}, ${currentUser.fname}!`;
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  if (currentUser.role === 'admin')            renderAdminDashboard();
+  else if (currentUser.role === 'supervisor')  renderSupervisorDashboard();
+  else                                         renderEmployeeDashboard();
+}
+
+function renderAdminDashboard() {
+  const users    = getUsers();
+  const reports  = getReports();
+  const attend   = getAttendance();
+  const today    = todayStr();
+  const activeU  = users.filter(u => u.active && u.role !== 'admin').length;
+  const todayR   = reports.filter(r => r.date === today).length;
+  const todayA   = attend.filter(a => a.date === today).length;
+  const pendingR = reports.filter(r => r.status === 'pending').length;
+  const depts    = [...new Set(users.filter(u => u.role !== 'admin').map(u => u.dept))];
+  const recentR  = reports.sort((a,b) => b.date.localeCompare(a.date)).slice(0, 8);
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar">
+      <h2>Admin Dashboard</h2>
+      <div class="topbar-right">
+        <span class="badge badge-purple"> Administrator</span>
+        <div class="chip"> ${fmtDate(today)}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;padding:12px 16px;background:var(--bg3);border-radius:8px;color:var(--text2);font-weight:500">${getGreeting()}</div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">${users.length}</div><div class="stat-sub">${users.filter(u=>u.active).length} active</div></div>
+      <div class="stat-card"><div class="stat-label">Reports Today</div><div class="stat-value">${todayR}</div><div class="stat-sub">${pendingR} pending review</div></div>
+      <div class="stat-card"><div class="stat-label">Check-ins Today</div><div class="stat-value">${todayA}</div><div class="stat-sub">${depts.length} departments</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Reviews</div><div class="stat-value" style="color:${pendingR>0?'var(--amber)':'var(--green)'}">${pendingR}</div><div class="stat-sub">${pendingR>0?'Action needed':'All reviewed'}</div></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="section-header"><div class="section-title">Department Overview</div></div>
+        ${depts.map(d => {
+          const du  = users.filter(u => u.dept === d);
+          const dr  = reports.filter(r => { const u = getUserById(r.userId); return u && u.dept === d && r.date === today; });
+          const pct = du.length > 0 ? Math.round(dr.length / du.length * 100) : 0;
+          return `<div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+              <span>${d}</span><span style="color:var(--text2)">${dr.length}/${du.length} reported</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">User Roles</div></div>
+        ${['admin','supervisor','employee','intern','learner'].map(r => {
+          const cnt = users.filter(u => u.role === r).length;
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2)">
+            <span class="badge badge-${roleColor(r)}">${r}</span>
+            <span style="font-size:15px;font-weight:600">${cnt}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">Recent Reports</div><button class="btn-secondary btn-sm" onclick="navigateTo('all-reports')">View All</button></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Hours</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${recentR.map(r => {
+          const u = getUserById(r.userId) || { name:'Unknown', dept:'?', role:'employee' };
+          return `<tr>
+            <td><div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar" style="width:28px;height:28px;font-size:11px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>
+              <div><div style="font-weight:500">${u.name}</div><div style="font-size:11px;color:var(--text3)">${u.role}</div></div>
+            </div></td>
+            <td><span class="chip">${u.dept}</span></td>
+            <td>${fmtDate(r.date)}</td>
+            <td>${r.hours}h</td>
+            <td><span class="badge badge-${r.status==='reviewed'?'green':'amber'}">${r.status}</span></td>
+            <td><button class="btn-secondary btn-sm" onclick="openReportModal('${r.id}')">Review</button></td>
+          </tr>`;
+        }).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function renderSupervisorDashboard() {
+  const users   = getUsers().filter(u => u.dept === currentUser.dept && u.role !== 'admin' && u.role !== 'supervisor');
+  const reports = getReports();
+  const today   = todayStr();
+  const todayR  = reports.filter(r => { const u = getUserById(r.userId); return u && u.dept === currentUser.dept && r.date === today; });
+  const pending = reports.filter(r => r.status === 'pending' && getUserById(r.userId)?.dept === currentUser.dept);
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar">
+      <h2>Supervisor Dashboard</h2>
+      <div class="topbar-right"><span class="badge badge-blue">🧑‍💼 Supervisor</span><div class="chip"> ${fmtDate(today)}</div></div>
+    </div>
+    <div style="margin-bottom:20px;padding:12px 16px;background:var(--bg3);border-radius:8px;color:var(--text2);font-weight:500">${getGreeting()}</div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Team Members</div><div class="stat-value">${users.length}</div><div class="stat-sub">${currentUser.dept} dept</div></div>
+      <div class="stat-card"><div class="stat-label">Reports Today</div><div class="stat-value">${todayR.length}</div><div class="stat-sub">${users.length - todayR.length} not submitted</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Reviews</div><div class="stat-value" style="color:${pending.length>0?'var(--amber)':'var(--green)'}">${pending.length}</div><div class="stat-sub">${pending.length>0?'Needs attention':'Up to date'}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-header"><div class="section-title">Team Status Today</div></div>
+      <div class="grid-2">
+        ${users.map(u => {
+          const ur = todayR.find(r => r.userId === u.id);
+          return `<div class="card-sm" style="display:flex;align-items:center;gap:12px">
+            <div class="avatar" style="background:var(--bg4);color:var(--text2)">${initials(u.name)}</div>
+            <div style="flex:1"><div style="font-weight:500;font-size:13px">${u.name}</div><div style="font-size:11px;color:var(--text3)">${u.role}</div></div>
+            <span class="badge badge-${ur?'green':'red'}">${ur?'✓ Submitted':'✗ Pending'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">Reports to Review</div><button class="btn-secondary btn-sm" onclick="navigateTo('all-reports')">View All</button></div>
+      ${pending.length === 0 ? `<div class="empty-state"><div class="icon">✅</div><div>All reports reviewed!</div></div>` : ''}
+      ${pending.slice(0,5).map(r => {
+        const u = getUserById(r.userId) || { name:'?', dept:'?' };
+        return `<div class="report-card" style="cursor:pointer" onclick="openReportModal('${r.id}')">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:500">${u.name} <span style="color:var(--text3);font-weight:400">— ${fmtDate(r.date)}</span></div>
+            <span class="badge badge-amber">Pending</span>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-top:6px">${r.tasks.substring(0,80)}...</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderEmployeeDashboard() {
+  const reports  = getReports().filter(r => r.userId === currentUser.id);
+  const attend   = getAttendance().filter(a => a.userId === currentUser.id);
+  const today    = todayStr();
+  const todayR   = reports.find(r => r.date === today);
+  const todayA   = attend.find(a => a.date === today);
+  const thisWeek = reports.filter(r => { const d = new Date(r.date); return (new Date() - d) / 86400000 < 7; }).length;
+  const totalH   = reports.reduce((s,r) => s + (r.hours||0), 0);
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar">
+      <h2>My Dashboard</h2>
+      <div class="topbar-right"><span class="badge badge-${roleColor(currentUser.role)}">${currentUser.role}</span><div class="chip"> ${fmtDate(today)}</div></div>
+    </div>
+    <div style="margin-bottom:20px;padding:12px 16px;background:var(--bg3);border-radius:8px;color:var(--text2);font-weight:500">${getGreeting()}</div>
+    ${!todayR ? `<div class="alert alert-info"> You haven't submitted today's report yet.
+      <button class="btn-primary btn-sm" style="margin-left:8px" onclick="navigateTo('submit-report')">Submit Now →</button></div>` : ''}
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Reports This Week</div><div class="stat-value">${thisWeek}</div><div class="stat-sub">of 5 working days</div></div>
+      <div class="stat-card"><div class="stat-label">Total Hours Logged</div><div class="stat-value">${totalH}</div><div class="stat-sub">across ${reports.length} reports</div></div>
+      <div class="stat-card"><div class="stat-label">Today's Status</div><div class="stat-value" style="font-size:20px">${todayR?'✅ Done':'⏳ Pending'}</div><div class="stat-sub">${todayA?'Checked in: '+todayA.checkIn:'Not checked in'}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header"><div class="section-title">Recent Reports</div><button class="btn-secondary btn-sm" onclick="navigateTo('my-reports')">View All</button></div>
+        ${reports.length === 0 ? `<div class="empty-state"><div class="icon"></div><div>No reports yet</div><button class="btn-primary" style="margin-top:12px" onclick="navigateTo('submit-report')">Submit First Report</button></div>` : ''}
+        ${reports.sort((a,b) => b.date.localeCompare(a.date)).slice(0,5).map(r => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2)">
+            <div><div style="font-size:13px;font-weight:500">${fmtDate(r.date)}</div><div style="font-size:11px;color:var(--text3)">${r.hours}h logged</div></div>
+            <span class="badge badge-${r.status==='reviewed'?'green':'amber'}">${r.status}</span>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">Attendance (Last 7 Days)</div></div>
+        ${[...Array(7)].map((_,i) => {
+          const d  = new Date(); d.setDate(d.getDate()-i);
+          const ds = d.toISOString().split('T')[0];
+          const a  = attend.find(x => x.date === ds);
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2)">
+            <div style="font-size:13px">${fmtDate(ds)}</div>
+            <span class="badge badge-${a?'green':'red'}">${a?'Present':'Absent'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// ============================================================
+//  SUBMIT REPORT
+// ============================================================
+function renderSubmitReport() {
+  const today    = todayStr();
+  const existing = getReports().find(r => r.userId === currentUser.id && r.date === today);
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>Submit Daily Report</h2><div class="topbar-right"><div class="chip"> ${fmtDate(today)}</div></div></div>
+    ${existing ? `<div class="alert alert-success">✅ You already submitted a report for today. View it in My Reports.</div>` : ''}
+    <div class="card" style="max-width:700px">
+      <div id="submit-alert"></div>
+      <div class="form-group"><label>Report Date</label><input type="date" id="rep-date" value="${today}" max="${today}"></div>
+      <div class="form-group"><label>Tasks Completed *</label><textarea id="rep-tasks" rows="4" placeholder="Describe the tasks you completed today..."></textarea></div>
+      <div class="form-group"><label>Challenges Faced</label><textarea id="rep-challenges" rows="3" placeholder="Any obstacles or issues encountered..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Hours Worked</label><input type="number" id="rep-hours" value="8" min="1" max="24"></div>
+        <div class="form-group"><label>Progress Status</label>
+          <select id="rep-progress"><option>On track</option><option>Behind schedule</option><option>Ahead of schedule</option><option>Blocked</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Additional Comments</label><textarea id="rep-comments" rows="2" placeholder="Any other information..."></textarea></div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn-primary" onclick="submitReport()" ${existing?'disabled style="opacity:.5;cursor:not-allowed"':''}>Submit Report</button>
+        <button class="btn-secondary" onclick="navigateTo('my-reports')">View Past Reports</button>
+      </div>
+    </div>`;
+}
+
+function submitReport() {
+  const date       = document.getElementById('rep-date').value;
+  const tasks      = document.getElementById('rep-tasks').value.trim();
+  const challenges = document.getElementById('rep-challenges').value.trim();
+  const hours      = parseInt(document.getElementById('rep-hours').value) || 8;
+  const progress   = document.getElementById('rep-progress').value;
+  const comments   = document.getElementById('rep-comments').value.trim();
+  if (!tasks) { showAlert('submit-alert','error','Please describe the tasks completed'); return; }
+  if (getReports().find(r => r.userId === currentUser.id && r.date === date)) {
+    showAlert('submit-alert','error','You already submitted a report for this date'); return;
+  }
+  DB.push('reports', { id:'r'+Date.now(), userId:currentUser.id, date, tasks, challenges, hours, progress, comments, status:'pending', supervisorComment:'', submittedAt:new Date().toISOString() });
+  if (!getAttendance().find(a => a.userId === currentUser.id && a.date === date)) {
+    DB.push('attendance', { id:'a'+Date.now(), userId:currentUser.id, date, checkIn:new Date().toTimeString().substring(0,5), checkOut:'', status:'present' });
+  }
+  showAlert('submit-alert','success','✅ Report submitted successfully!');
+  setTimeout(() => navigateTo('my-reports'), 1200);
+}
+
+// ============================================================
+//  MY REPORTS
+// ============================================================
+function renderMyReports() {
+  const reports = getReports().filter(r => r.userId === currentUser.id).sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>My Reports</h2><div class="topbar-right"><button class="btn-primary btn-sm" onclick="navigateTo('submit-report')">+ New Report</button></div></div>
+    ${reports.length === 0 ? `<div class="card"><div class="empty-state"><div class="icon"></div><div>No reports yet</div><button class="btn-primary" style="margin-top:12px" onclick="navigateTo('submit-report')">Submit First Report</button></div></div>` : ''}
+    ${reports.map(r => `
+      <div class="report-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-weight:600;font-size:14px">${fmtDate(r.date)}</span>
+              <span class="badge badge-${r.status==='reviewed'?'green':'amber'}">${r.status}</span>
+              <span class="chip" style="font-size:11px">${r.hours}h</span>
+              <span class="chip" style="font-size:11px">${r.progress}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px"><strong style="color:var(--text)">Tasks:</strong> ${r.tasks}</div>
+            ${r.challenges ? `<div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Challenges:</strong> ${r.challenges}</div>` : ''}
+            ${r.supervisorComment ? `<div style="margin-top:8px;padding:8px 12px;background:var(--bg4);border-left:3px solid var(--blue);border-radius:4px;font-size:12px"><span style="color:var(--text3)">Feedback:</span> <span style="color:var(--text2)">${r.supervisorComment}</span></div>` : ''}
+          </div>
+        </div>
+      </div>`).join('')}`;
+}
+
+// ============================================================
+//  ATTENDANCE (Employee)
+// ============================================================
+function renderAttendance() {
+  const attend = getAttendance().filter(a => a.userId === currentUser.id).sort((a,b) => b.date.localeCompare(a.date));
+  const today  = todayStr();
+  const todayA = attend.find(a => a.date === today);
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>My Attendance</h2></div>
+    <div class="card" style="margin-bottom:20px;max-width:500px">
+      <div class="section-title" style="margin-bottom:14px">Today — ${fmtDate(today)}</div>
+      <div id="attend-alert"></div>
+      ${todayA
+        ? `<div style="display:flex;gap:16px">
+            <div class="card-sm" style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text3)">CHECK IN</div><div style="font-size:22px;font-weight:700;color:var(--green)">${todayA.checkIn}</div></div>
+            <div class="card-sm" style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text3)">CHECK OUT</div><div style="font-size:22px;font-weight:700;color:${todayA.checkOut?'var(--blue)':'var(--text3)'}">${todayA.checkOut||'—'}</div></div>
+          </div>
+          <div style="margin-top:12px">${!todayA.checkOut ? `<button class="btn-primary" onclick="checkOut()">Check Out</button>` : `<span class="badge badge-green">Attendance recorded ✓</span>`}</div>`
+        : `<div style="display:flex;gap:10px;align-items:center">
+            <button class="btn-primary" onclick="checkIn()">Check In Now</button>
+            <span style="font-size:13px;color:var(--text3)">Not checked in yet</span>
+          </div>`}
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Attendance History</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
+        <tbody>${attend.slice(0,20).map(a => {
+          const h = a.checkIn && a.checkOut ? calcHours(a.checkIn, a.checkOut) : '—';
+          return `<tr><td>${fmtDate(a.date)}</td><td style="color:var(--green)">${a.checkIn}</td><td style="color:var(--blue)">${a.checkOut||'—'}</td><td>${h}</td><td><span class="badge badge-green">Present</span></td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function checkIn() {
+  const today = todayStr();
+  const now   = new Date().toTimeString().substring(0,5);
+  DB.push('attendance', { id:'a'+Date.now(), userId:currentUser.id, date:today, checkIn:now, checkOut:'', status:'present' });
+  showAlert('attend-alert','success','Checked in at ' + now);
+  setTimeout(() => renderAttendance(), 800);
+}
+function checkOut() {
+  const today = todayStr();
+  const now   = new Date().toTimeString().substring(0,5);
+  const all   = getAttendance();
+  const idx   = all.findIndex(a => a.userId === currentUser.id && a.date === today);
+  if (idx > -1) { all[idx].checkOut = now; DB.set('attendance', all); }
+  showAlert('attend-alert','success','Checked out at ' + now);
+  setTimeout(() => renderAttendance(), 800);
+}
+
+// ============================================================
+//  ALL REPORTS (Admin / Supervisor)
+// ============================================================
+function renderAllReports() {
+  const role    = currentUser.role;
+  const reports = getReports().sort((a,b) => b.date.localeCompare(a.date));
+  const visible = role === 'supervisor' ? reports.filter(r => { const u = getUserById(r.userId); return u && u.dept === currentUser.dept; }) : reports;
+  const pending = visible.filter(r => r.status === 'pending').length;
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>All Reports</h2><div class="topbar-right"><span class="badge badge-amber">${pending} pending</span><button class="btn-danger btn-sm" onclick="clearAllReports()">Delete All</button></div></div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px"><label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">Department</label>
+          <select id="filter-dept" onchange="applyReportFilter()"><option value="all">All Departments</option>${[...new Set(getUsers().map(u=>u.dept))].map(d=>`<option>${d}</option>`).join('')}</select>
+        </div>
+        <div style="flex:1;min-width:120px"><label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">Status</label>
+          <select id="filter-status" onchange="applyReportFilter()"><option value="all">All</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option></select>
+        </div>
+        <div style="flex:1;min-width:140px"><label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">Date</label>
+          <input type="date" id="filter-date" onchange="applyReportFilter()">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table><thead><tr><th>Employee</th><th>Dept</th><th>Date</th><th>Hours</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="reports-tbody"></tbody></table>
+      </div>
+    </div>`;
+  window._allVisibleReports = visible;
+  applyReportFilter();
+}
+
+window.applyReportFilter = function() {
+  const dept   = document.getElementById('filter-dept')?.value   || 'all';
+  const status = document.getElementById('filter-status')?.value || 'all';
+  const date   = document.getElementById('filter-date')?.value   || '';
+  let rows = window._allVisibleReports || [];
+  if (dept   !== 'all') rows = rows.filter(r => { const u = getUserById(r.userId); return u && u.dept === dept; });
+  if (status !== 'all') rows = rows.filter(r => r.status === status);
+  if (date)             rows = rows.filter(r => r.date === date);
+  const tbody = document.getElementById('reports-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.length === 0
+    ? `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:30px">No reports found</td></tr>`
+    : rows.map(r => {
+        const u = getUserById(r.userId) || { name:'Unknown', dept:'?' };
+        return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar" style="width:28px;height:28px;font-size:11px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>${u.name}
+          </div></td>
+          <td><span class="chip">${u.dept}</span></td>
+          <td>${fmtDate(r.date)}</td>
+          <td>${r.hours}h</td>
+          <td><span class="badge badge-${r.progress==='On track'?'green':r.progress==='Blocked'?'red':'amber'}>${r.progress}</span></td>
+          <td><span class="badge badge-${r.status==='reviewed'?'green':'amber'}>${r.status}</span></td>
+          <td><button class="btn-secondary btn-sm" onclick="openReportModal('${r.id}')">Review</button></td>
+        </tr>`;
+      }).join('');
+};
+
+window.clearAllReports = function() {
+  if (!confirm('Delete all reports permanently? This cannot be undone.')) return;
+  DB.set('reports', []);
+  if (currentView === 'all-reports') renderAllReports();
+  else if (currentView === 'dashboard') renderDashboard();
+};
+
+window.openReportModal = function(rId) {
+  const r = getReports().find(x => x.id === rId);
+  if (!r) return;
+  const u        = getUserById(r.userId) || { name:'Unknown', dept:'?', role:'?' };
+  const canReview = ['admin','supervisor'].includes(currentUser.role);
+  document.getElementById('modal-box').innerHTML = `
+    <div class="modal-header"><div class="modal-title">Daily Report — ${u.name}</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <span class="badge badge-${roleColor(u.role)}">${u.role}</span>
+      <span class="chip">${u.dept}</span>
+      <span class="chip"> ${fmtDate(r.date)}</span>
+      <span class="chip">⏱ ${r.hours}h</span>
+      <span class="badge badge-${r.status==='reviewed'?'green':'amber'}">${r.status}</span>
+    </div>
+    <div class="form-group"><label>Tasks Completed</label><div class="card-sm" style="font-size:13px;color:var(--text2)">${r.tasks}</div></div>
+    ${r.challenges ? `<div class="form-group"><label>Challenges</label><div class="card-sm" style="font-size:13px;color:var(--text2)">${r.challenges}</div></div>` : ''}
+    ${r.comments   ? `<div class="form-group"><label>Comments</label><div class="card-sm" style="font-size:13px;color:var(--text2)">${r.comments}</div></div>` : ''}
+    ${canReview ? `
+      <div class="divider"></div>
+      <div id="review-alert"></div>
+      <div class="form-group"><label>Supervisor Comment</label><textarea id="modal-comment" rows="3" placeholder="Add feedback...">${r.supervisorComment||''}</textarea></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-primary" onclick="reviewReport('${rId}','reviewed')">✅ Mark Reviewed</button>
+        <button class="btn-secondary" onclick="reviewReport('${rId}','pending')">Reset to Pending</button>
+      </div>`
+    : r.supervisorComment ? `<div class="card-sm" style="border-left:3px solid var(--blue);margin-top:8px"><div style="font-size:11px;color:var(--text3)">Feedback</div><div style="font-size:13px;color:var(--text2)">${r.supervisorComment}</div></div>` : ''}`;
+  document.getElementById('modal-overlay').style.display = 'flex';
+};
+
+window.reviewReport = function(rId, status) {
+  const comment  = document.getElementById('modal-comment')?.value || '';
+  const reports  = getReports();
+  const idx      = reports.findIndex(r => r.id === rId);
+  if (idx > -1) { reports[idx].status = status; reports[idx].supervisorComment = comment; DB.set('reports', reports); }
+  showAlert('review-alert','success','Report updated!');
+  setTimeout(() => { closeModal(); if (currentView === 'all-reports') renderAllReports(); else renderDashboard(); }, 600);
+};
+
+// ============================================================
+//  ALL ATTENDANCE (Admin / Supervisor)
+// ============================================================
+function renderAllAttendance() {
+  const role    = currentUser.role;
+  const allA    = getAttendance().sort((a,b) => b.date.localeCompare(a.date));
+  const visible = role === 'supervisor' ? allA.filter(a => { const u = getUserById(a.userId); return u && u.dept === currentUser.dept; }) : allA;
+  const today   = todayStr();
+  const todayCount = visible.filter(a => a.date === today).length;
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>Attendance Log</h2><div class="topbar-right"><span class="badge badge-green">${todayCount} present today</span><button class="btn-danger btn-sm" onclick="deleteAllAttendance()">Delete All</button></div></div>
+    <div class="card">
+      <div style="display:flex;gap:12px;margin-bottom:14px">
+        <div style="flex:1"><label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">Date</label>
+          <input type="date" id="att-date-filter" value="${today}" onchange="filterAttend()">
+        </div>
+        <div style="flex:1"><label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">Department</label>
+          <select id="att-dept-filter" onchange="filterAttend()"><option value="all">All</option>${[...new Set(getUsers().map(u=>u.dept))].map(d=>`<option>${d}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Employee</th><th>Role</th><th>Dept</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
+        <tbody id="attend-tbody"></tbody></table>
+      </div>
+    </div>`;
+  window._visAttend = visible;
+  filterAttend();
+}
+
+window.deleteAllAttendance = function() {
+  if (!confirm('Delete all attendance records permanently? This cannot be undone.')) return;
+  DB.set('attendance', []);
+  renderAllAttendance();
+};
+
+window.filterAttend = function() {
+  const date = document.getElementById('att-date-filter')?.value || '';
+  const dept = document.getElementById('att-dept-filter')?.value || 'all';
+  let rows = window._visAttend || [];
+  if (date)       rows = rows.filter(a => a.date === date);
+  if (dept !== 'all') rows = rows.filter(a => { const u = getUserById(a.userId); return u && u.dept === dept; });
+  const tbody = document.getElementById('attend-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.length === 0
+    ? `<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:30px">No records</td></tr>`
+    : rows.map(a => {
+        const u = getUserById(a.userId) || { name:'Unknown', dept:'?', role:'?' };
+        const h = a.checkIn && a.checkOut ? calcHours(a.checkIn, a.checkOut) : '—';
+        return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--bg4);color:var(--text2)">${initials(u.name)}</div>${u.name}
+          </div></td>
+          <td><span class="badge badge-${roleColor(u.role)}">${u.role}</span></td>
+          <td>${u.dept}</td>
+          <td>${fmtDate(a.date)}</td>
+          <td style="color:var(--green)">${a.checkIn}</td>
+          <td style="color:var(--blue)">${a.checkOut||'—'}</td>
+          <td>${h}</td>
+          <td><span class="badge badge-green">Present</span></td>
+        </tr>`;
+      }).join('');
+};
+
+// ============================================================
+//  USER MANAGEMENT (Admin)
+// ============================================================
+function renderUsers() {
+  const users = getUsers();
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>User Management</h2><div class="topbar-right"><button class="btn-primary" onclick="openAddUserModal()">+ Add User</button></div></div>
+    <div class="grid-4" style="margin-bottom:20px">
+      ${['admin','supervisor','employee','intern'].map(r => `<div class="stat-card"><div class="stat-label">${r}s</div><div class="stat-value">${users.filter(u=>u.role===r).length}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Department</th><th>Join Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${users.map(u => `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>
+            <div><div style="font-weight:500">${u.name}</div><div style="font-size:11px;color:var(--text3)">${u.id}</div></div>
+          </div></td>
+          <td style="color:var(--text2)">${u.email}</td>
+          <td><span class="badge badge-${roleColor(u.role)}">${u.role}</span></td>
+          <td>${u.dept}</td>
+          <td>${fmtDate(u.joinDate)}</td>
+          <td><span class="badge badge-${u.active?'green':'red'}">${u.active?'Active':'Inactive'}</span></td>
+          <td><div style="display:flex;gap:4px">
+            <button class="btn-secondary btn-sm" onclick="openEditUserModal('${u.id}')">Edit</button>
+            ${u.id !== currentUser.id ? `<button class="btn-danger btn-sm" onclick="toggleUser('${u.id}')">${u.active?'Deactivate':'Activate'}</button>` : ''}
+            ${u.id !== currentUser.id ? `<button class="btn-danger btn-sm" onclick="deleteUser('${u.id}')">Delete</button>` : ''}
+          </div></td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+window.toggleUser = function(uid) {
+  const users = getUsers();
+  const idx   = users.findIndex(u => u.id === uid);
+  if (idx > -1) { users[idx].active = !users[idx].active; DB.set('users', users); renderUsers(); }
+};
+
+window.deleteUser = function(uid) {
+  const u = getUserById(uid);
+  if (!u || uid === currentUser.id) return;
+  if (!confirm(`Delete user "${u.name}"? This cannot be undone.`)) return;
+  const users = getUsers();
+  const idx = users.findIndex(x => x.id === uid);
+  if (idx > -1) { users.splice(idx, 1); DB.set('users', users); renderUsers(); }
+};
+
+function openAddUserModal() {
+  document.getElementById('modal-box').innerHTML = `
+    <div class="modal-header"><div class="modal-title">Add New User</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div id="add-user-alert"></div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="au-fname"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="au-lname"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="au-email"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="au-pwd" placeholder="Temporary password"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Role</label>
+        <select id="au-role"><option value="employee">Employee</option><option value="intern">Intern</option><option value="learner">Learner</option><option value="supervisor">Supervisor</option><option value="admin">Admin</option></select>
+      </div>
+      <div class="form-group"><label>Department</label>
+        <select id="au-dept"><option>IT</option><option>Finance</option><option>HR</option><option>Operations</option><option>Marketing</option></select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveNewUser()" style="width:100%">Create User</button>`;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+window.saveNewUser = function() {
+  const fname = document.getElementById('au-fname').value.trim();
+  const lname = document.getElementById('au-lname').value.trim();
+  const email = document.getElementById('au-email').value.trim().toLowerCase();
+  const pwd   = document.getElementById('au-pwd').value;
+  const role  = document.getElementById('au-role').value;
+  const dept  = document.getElementById('au-dept').value;
+  if (!fname || !lname || !email || !pwd) { showAlert('add-user-alert','error','Fill all fields'); return; }
+  const users = getUsers();
+  if (users.find(u => u.email === email)) { showAlert('add-user-alert','error','Email already taken'); return; }
+  users.push({ id:'u'+Date.now(), email, pwd, role, name:fname+' '+lname, fname, lname, dept, joinDate:todayStr(), active:true });
+  DB.set('users', users);
+  closeModal(); renderUsers();
+};
+
+function openEditUserModal(uid) {
+  const u = getUserById(uid);
+  if (!u) return;
+  document.getElementById('modal-box').innerHTML = `
+    <div class="modal-header"><div class="modal-title">Edit User — ${u.name}</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div id="edit-user-alert"></div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="eu-fname" value="${u.fname}"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="eu-lname" value="${u.lname}"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="eu-email" value="${u.email}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Role</label>
+        <select id="eu-role">${['employee','intern','learner','supervisor','admin'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Department</label>
+        <select id="eu-dept">${['IT','Finance','HR','Operations','Marketing'].map(d=>`<option ${u.dept===d?'selected':''}>${d}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="form-group"><label>New Password (leave blank to keep)</label><input type="password" id="eu-pwd" placeholder="New password..."></div>
+    <button class="btn-primary" onclick="saveEditUser('${uid}')" style="width:100%">Save Changes</button>`;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+window.saveEditUser = function(uid) {
+  const users = getUsers();
+  const idx   = users.findIndex(u => u.id === uid);
+  if (idx === -1) return;
+  users[idx].fname  = document.getElementById('eu-fname').value.trim() || users[idx].fname;
+  users[idx].lname  = document.getElementById('eu-lname').value.trim() || users[idx].lname;
+  users[idx].name   = users[idx].fname + ' ' + users[idx].lname;
+  users[idx].email  = document.getElementById('eu-email').value.trim() || users[idx].email;
+  users[idx].role   = document.getElementById('eu-role').value;
+  users[idx].dept   = document.getElementById('eu-dept').value;
+  const newPwd = document.getElementById('eu-pwd').value;
+  if (newPwd) users[idx].pwd = newPwd;
+  DB.set('users', users);
+  closeModal(); renderUsers();
+};
+
+// ============================================================
+//  APPROVALS (Admin)
+// ============================================================
+function renderApprovals() {
+  const users = getUsers();
+  const pending = users.filter(u => !u.active);
+  const approved = users.filter(u => u.active);
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>User Approvals</h2><div class="topbar-right"><span class="badge badge-amber">${pending.length} pending</span></div></div>
+    ${pending.length === 0 ? `
+      <div class="card"><div class="empty-state"><div class="icon">✅</div><div>All registrations approved!</div></div></div>
+    ` : `
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Pending Approvals</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Department</th><th>Applied</th><th>Actions</th></tr></thead>
+          <tbody>${pending.map(u => `<tr>
+            <td><div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>
+              <div><div style="font-weight:500">${u.name}</div></div>
+            </div></td>
+            <td style="color:var(--text2)">${u.email}</td>
+            <td><span class="badge badge-${roleColor(u.role)}">${u.role}</span></td>
+            <td>${u.dept}</td>
+            <td>${fmtDate(u.joinDate)}</td>
+            <td><div style="display:flex;gap:6px">
+              <button class="btn-primary btn-sm" onclick="approveUser('${u.id}')">Approve</button>
+              <button class="btn-danger btn-sm" onclick="rejectUser('${u.id}')">Reject</button>
+            </div></td>
+          </tr>`).join('')}</tbody></table>
+        </div>
+      </div>
+    `}
+    <div class="card" style="margin-top:16px">
+      <div class="section-title" style="margin-bottom:12px">Approved Users (${approved.length})</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Department</th><th>Approved</th></tr></thead>
+        <tbody>${approved.map(u => `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar" style="width:28px;height:28px;font-size:11px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>${u.name}
+          </div></td>
+          <td style="color:var(--text2)">${u.email}</td>
+          <td><span class="badge badge-${roleColor(u.role)}">${u.role}</span></td>
+          <td>${u.dept}</td>
+          <td>${fmtDate(u.joinDate)}</td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+window.approveUser = function(uid) {
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === uid);
+  if (idx > -1) { users[idx].active = true; DB.set('users', users); renderApprovals(); }
+};
+
+window.rejectUser = function(uid) {
+  if (!confirm('Reject this registration? The user will not be able to access the system.')) return;
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === uid);
+  if (idx > -1) { users.splice(idx, 1); DB.set('users', users); renderApprovals(); }
+};
+
+// ============================================================
+//  ANALYTICS
+// ============================================================
+function renderAnalytics() {
+  const reports = getReports();
+  const users   = getUsers().filter(u => u.role !== 'admin');
+  const depts   = [...new Set(users.map(u => u.dept))];
+  const last7   = [...Array(7)].map((_,i) => { const d=new Date(); d.setDate(d.getDate()-i); return d.toISOString().split('T')[0]; }).reverse();
+
+  const deptStats = depts.map(d => {
+    const du       = users.filter(u => u.dept === d);
+    const dr       = reports.filter(r => { const u = getUserById(r.userId); return u && u.dept === d; });
+    const reviewed = dr.filter(r => r.status === 'reviewed').length;
+    const totalH   = dr.reduce((s,r) => s + (r.hours||0), 0);
+    return { dept:d, users:du.length, reports:dr.length, reviewed, avgHours: dr.length ? (totalH/dr.length).toFixed(1) : 0 };
+  });
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>Analytics</h2></div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total Reports</div><div class="stat-value">${reports.length}</div><div class="stat-sub">${reports.filter(r=>r.status==='reviewed').length} reviewed</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Hours/Day</div><div class="stat-value">${reports.length?(reports.reduce((s,r)=>s+(r.hours||0),0)/reports.length).toFixed(1):0}</div></div>
+      <div class="stat-card"><div class="stat-label">Review Rate</div><div class="stat-value">${reports.length?Math.round(reports.filter(r=>r.status==='reviewed').length/reports.length*100):0}%</div></div>
+      <div class="stat-card"><div class="stat-label">Active Staff</div><div class="stat-value">${users.filter(u=>u.active).length}</div><div class="stat-sub">${depts.length} departments</div></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Department Performance</div>
+        ${deptStats.map(d => `
+          <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border2)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-weight:600">${d.dept}</span>
+              <span style="font-size:12px;color:var(--text3)">${d.users} staff · ${d.reports} reports</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:6px">✅ ${d.reviewed} reviewed · ⏱ ${d.avgHours}h avg</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${d.reports>0?Math.round(d.reviewed/d.reports*100):0}%;background:var(--green)"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Progress Status</div>
+        ${['On track','Behind schedule','Ahead of schedule','Blocked'].map(s => {
+          const cnt = reports.filter(r => r.progress === s).length;
+          const pct = reports.length ? Math.round(cnt/reports.length*100) : 0;
+          const col = s==='On track'?'var(--green)':s==='Blocked'?'var(--red)':s==='Ahead of schedule'?'var(--teal)':'var(--amber)';
+          return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${s}</span><span style="color:var(--text2)">${cnt} (${pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+        }).join('')}
+        <div class="divider"></div>
+        <div class="section-title" style="margin-bottom:12px;font-size:14px">Daily Activity (7 Days)</div>
+        ${last7.map(d => {
+          const cnt = reports.filter(r => r.date === d).length;
+          return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:11px;color:var(--text3);width:72px">${fmtDate(d)}</span>
+            <div style="flex:1;height:16px;background:var(--bg3);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${Math.min(cnt/8*100,100)}%;background:var(--accent);border-radius:4px"></div>
+            </div>
+            <span style="font-size:12px;color:var(--text2);width:18px">${cnt}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px">Top Reporters</div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Employee</th><th>Role</th><th>Dept</th><th>Reports</th><th>Avg Hours</th><th>Review Rate</th></tr></thead>
+      <tbody>${users.map(u => ({ u, r: reports.filter(x => x.userId === u.id) }))
+        .sort((a,b) => b.r.length - a.r.length).slice(0,10).map(({u,r},i) => {
+          const avgh    = r.length ? (r.reduce((s,x)=>s+(x.hours||0),0)/r.length).toFixed(1) : 0;
+          const revRate = r.length ? Math.round(r.filter(x=>x.status==='reviewed').length/r.length*100) : 0;
+          return `<tr>
+            <td style="color:var(--text3)">${i+1}</td>
+            <td><div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--bg3);color:var(--text2)">${initials(u.name)}</div>${u.name}
+            </div></td>
+            <td><span class="badge badge-${roleColor(u.role)}">${u.role}</span></td>
+            <td>${u.dept}</td>
+            <td><strong>${r.length}</strong></td>
+            <td>${avgh}h</td>
+            <td style="color:${revRate>70?'var(--green)':'var(--amber)'}">${revRate}%</td>
+          </tr>`;
+        }).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+
+// ============================================================
+//  PROFILE
+// ============================================================
+function renderProfile() {
+  const u       = currentUser;
+  const reports = getReports().filter(r => r.userId === u.id);
+  const attend  = getAttendance().filter(a => a.userId === u.id);
+  document.getElementById('content-area').innerHTML = `
+    <div class="topbar"><h2>My Profile</h2></div>
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <div class="avatar" style="width:64px;height:64px;font-size:22px;font-weight:700">${initials(u.name)}</div>
+          <div>
+            <div style="font-size:20px;font-weight:700">${u.name}</div>
+            <div style="color:var(--text3)">${u.email}</div>
+            <span class="badge badge-${roleColor(u.role)}" style="margin-top:6px">${u.role}</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;gap:12px">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Department</span><strong>${u.dept}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Join Date</span><strong>${fmtDate(u.joinDate)}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Total Reports</span><strong>${reports.length}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Days Present</span><strong>${attend.length}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Status</span><span class="badge badge-green">Active</span></div>
+        </div>
+        <div class="divider"></div>
+        <button class="btn-secondary" style="width:100%" onclick="openChangePasswordModal()"> Change Password</button>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Activity Summary</div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card-sm" style="text-align:center"><div style="font-size:11px;color:var(--text3)">REPORTS</div><div style="font-size:24px;font-weight:700">${reports.length}</div></div>
+          <div class="card-sm" style="text-align:center"><div style="font-size:11px;color:var(--text3)">HOURS</div><div style="font-size:24px;font-weight:700">${reports.reduce((s,r)=>s+(r.hours||0),0)}</div></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:16px">
+          <div class="card-sm" style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text3)">REVIEWED</div><div style="font-size:20px;font-weight:700;color:var(--green)">${reports.filter(r=>r.status==='reviewed').length}</div></div>
+          <div class="card-sm" style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text3)">PENDING</div><div style="font-size:20px;font-weight:700;color:var(--amber)">${reports.filter(r=>r.status==='pending').length}</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="section-title" style="margin-bottom:12px;font-size:14px">Recent Reports</div>
+        ${reports.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(r => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border2)">
+            <span style="font-size:13px">${fmtDate(r.date)}</span>
+            <span style="font-size:12px;color:var(--text3)">${r.hours}h</span>
+            <span class="badge badge-${r.status==='reviewed'?'green':'amber'}">${r.status}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function openChangePasswordModal() {
+  document.getElementById('modal-box').innerHTML = `
+    <div class="modal-header"><div class="modal-title">Change Password</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div id="pwd-alert"></div>
+    <div class="form-group"><label>Current Password</label><input type="password" id="cp-old"></div>
+    <div class="form-group"><label>New Password</label><input type="password" id="cp-new"></div>
+    <div class="form-group"><label>Confirm New Password</label><input type="password" id="cp-confirm"></div>
+    <button class="btn-primary" onclick="changePassword()" style="width:100%">Update Password</button>`;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+window.changePassword = function() {
+  const old  = document.getElementById('cp-old').value;
+  const nw   = document.getElementById('cp-new').value;
+  const conf = document.getElementById('cp-confirm').value;
+  if (old !== currentUser.pwd) { showAlert('pwd-alert','error','Current password incorrect'); return; }
+  if (nw.length < 6)           { showAlert('pwd-alert','error','Password must be 6+ characters'); return; }
+  if (nw !== conf)             { showAlert('pwd-alert','error','Passwords do not match'); return; }
+  const users = getUsers();
+  const idx   = users.findIndex(u => u.id === currentUser.id);
+  if (idx > -1) { users[idx].pwd = nw; DB.set('users', users); currentUser.pwd = nw; }
+  showAlert('pwd-alert','success','Password updated!');
+  setTimeout(closeModal, 1000);
+};
+
+// ============================================================
+//  MODAL
+// ============================================================
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+initDB();
+
+const savedSession = DB.get('session');
+if (savedSession) {
+  const u = getUsers().find(x => x.id === savedSession);
+  if (u && u.active) { currentUser = u; loadApp(); }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('page-auth').classList.contains('active')) doLogin();
+});
+</script>
+</body>
+</html>
